@@ -18,7 +18,7 @@ local Window = Rayfield:CreateWindow({
 -- State Variables
 local CrosshairEnabled = false
 local HideGameCrosshair = false 
-local StarOfDavidEnabled = false -- New option
+local StarOfDavidEnabled = false 
 local SnowflakeEnabled = false 
 local YinYangEnabled = false 
 local CounterBloxEnabled = false
@@ -34,7 +34,7 @@ local SpinEnabled = false
 local OutlineEnabled = true 
 local SpinSpeed = 50 
 
-local CrosshairColor = Color3.fromRGB(255, 0, 0)
+local CrosshairColor = Color3.fromRGB(255, 0, 0) -- Used for generated Lines/Dots
 local CrosshairSize = 40
 local CrosshairThickness = 3
 local CurrentRotation = 0
@@ -46,7 +46,7 @@ local TargetGuiParent = LocalPlayer:WaitForChild("PlayerGui")
 
 -- Create the Crosshair Core GUI Elements
 local CrosshairGui = Instance.new("ScreenGui")
-CrosshairGui.Name = "DeltaMobileCrosshair_V19"
+CrosshairGui.Name = "DeltaMobileCrosshair_V20"
 CrosshairGui.ResetOnSpawn = false
 CrosshairGui.IgnoreGuiInset = true
 CrosshairGui.DisplayOrder = 999999 
@@ -287,30 +287,31 @@ local function UpdateCrosshair()
         Crosshair3Decal.Rotation = 0
     end
     
+    -- Images are set to pure white (255, 255, 255) when not rainbowed to keep original native colors
     if StarOfDavidEnabled then
         StarOfDavidCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         StarOfDavidCrosshair.Visible = true
-        if not RainbowEnabled then StarOfDavidCrosshair.ImageColor3 = CrosshairColor end
+        if not RainbowEnabled then StarOfDavidCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
     elseif SnowflakeEnabled then
         SnowflakeCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         SnowflakeCrosshair.Visible = true
-        if not RainbowEnabled then SnowflakeCrosshair.ImageColor3 = CrosshairColor end
+        if not RainbowEnabled then SnowflakeCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
     elseif YinYangEnabled then
         YinYangCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         YinYangCrosshair.Visible = true
-        if not RainbowEnabled then YinYangCrosshair.ImageColor3 = CrosshairColor end
+        if not RainbowEnabled then YinYangCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
     elseif CounterBloxEnabled then
         CounterBloxCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         CounterBloxCrosshair.Visible = true
-        if not RainbowEnabled then CounterBloxCrosshair.ImageColor3 = CrosshairColor end
+        if not RainbowEnabled then CounterBloxCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
     elseif CoolCrosshairEnabled then
         CoolCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         CoolCrosshair.Visible = true
-        if not RainbowEnabled then CoolCrosshair.ImageColor3 = CrosshairColor end
+        if not RainbowEnabled then CoolCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
     elseif DaHoodEnabled then
         DaHoodCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         DaHoodCrosshair.Visible = true
-        if not RainbowEnabled then DaHoodCrosshair.ImageColor3 = CrosshairColor end
+        if not RainbowEnabled then DaHoodCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
     elseif StrawHatsEnabled then
         StrawHatsCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         StrawHatsCrosshair.Visible = true
@@ -339,7 +340,7 @@ local function UpdateCrosshair()
             local hue = (tick() % 5) / 5
             DotCore.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
         else
-            DotCore.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+            DotCore.BackgroundColor3 = CrosshairColor
         end
     else
         HorizontalOutline.Visible = true
@@ -664,7 +665,7 @@ MainTab:CreateSlider({
 })
 
 MainTab:CreateColorPicker({
-    Name = "Static Line Color",
+    Name = "Line & Dot Color (Custom)",
     CurrentColor = Color3.fromRGB(255, 0, 0),
     Flag = "CrosshairColor",
     Callback = function(Value)

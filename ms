@@ -2,11 +2,46 @@ local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+
+-- Global Resolution Matrix Setup
+getgenv().Resolution = { [".gg/scripters"] = 0.44 }
+getgenv().gg_scripters = "Aori0001"
+
+-- Audio Setup for MP3 Player & Font Engine
+local sound = Instance.new("Sound", game:GetService("CoreGui"))
+sound.Volume = 3
+
+_G.SelectedFont = Enum.Font.SourceSans
+
+local function forceFont(obj)
+    if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
+        if obj.Name ~= "Icon" and obj.Name ~= "TopBarFrame" then
+            obj.Font = _G.SelectedFont
+        end
+    end
+end
+
+local function startUniversalListener()
+    game:GetService("CoreGui").DescendantAdded:Connect(function(descendant)
+        forceFont(descendant)
+    end)
+
+    game:GetService("Players").LocalPlayer.PlayerGui.DescendantAdded:Connect(function(descendant)
+        forceFont(descendant)
+    end)
+
+    game:GetService("Workspace").DescendantAdded:Connect(function(descendant)
+        forceFont(descendant)
+    end)
+end
+
+startUniversalListener()
 
 -- Create the Window
 local Window = Rayfield:CreateWindow({
-   Name = "Mobile Crosshair Hub | Delta",
-   LoadingTitle = "Loading Crosshair...",
+   Name = "voids visual script",
+   LoadingTitle = "Loading Visuals & Auras...",
    LoadingSubtitle = "by Gemini",
    ConfigurationSaving = {
       Enabled = false
@@ -19,6 +54,7 @@ local Window = Rayfield:CreateWindow({
 -- State Variables
 local CrosshairEnabled = false
 local HideGameCrosshair = false 
+local GojoEnabled = false
 local StarOfDavidEnabled = false 
 local SnowflakeEnabled = false 
 local YinYangEnabled = false 
@@ -35,6 +71,60 @@ local RainbowEnabled = false
 local SpinEnabled = false
 local OutlineEnabled = true 
 local SpinSpeed = 50 
+
+-- Position & Offset Variables
+local OffsetX = 0
+local OffsetY = 0
+local OffsetZ = 0
+
+-- Visuals Variables
+local MinecraftVisualEnabled = false
+local OriginalMaterials = {}
+local MinecraftConnection = nil
+
+-- Forcefield & Avatar Options
+local ForcefieldSkinEnabled = false
+local RainbowForcefieldEnabled = false
+local ForcefieldColor = Color3.fromRGB(0, 255, 255)
+local RemoveHairEnabled = false
+local RemoveAccessoriesEnabled = false
+local StretchScreenEnabled = false
+local CharacterOriginalProperties = {}
+local OriginalHipHeight = nil
+
+-- Aura VFX Asset IDs & Variables
+local REZA_AURA_ID = "128310621064549"
+local DARK_AURA_ID = "72031022600603"
+local ANIMATED_AURA_ID = "15570869483"
+local AURA_404_ID = "18380225083"
+local NEW_MUI_AURA_ID = "13702941855"
+local AURA_1201_ID = "12010147091"
+local THE_AURA_ID = "80960525975597"
+
+local LoadedAuraPackages = {}
+local ActiveAuras = {}
+local ActiveAuraAnimTracks = {}
+local AuraScaleMultiplier = 1.0
+
+local Aura1Enabled = false
+local Aura2Enabled = false
+local Aura3Enabled = false
+local DarkAuraEnabled = false
+local AnimatedAuraEnabled = false
+local Aura404Enabled = false
+local NewMuiAuraEnabled = false
+local Aura1201Enabled = false
+local TheAuraEnabled = false
+
+-- Standard Dummy Rig Part List
+local StandardRigParts = {
+    ["humanoidrootpart"] = true, ["rootpart"] = true, ["torso"] = true,
+    ["uppertorso"] = true, ["lowertorso"] = true, ["head"] = true,
+    ["left arm"] = true, ["right arm"] = true, ["left leg"] = true, ["right leg"] = true,
+    ["leftupperarm"] = true, ["rightupperarm"] = true, ["leftlowerarm"] = true, ["rightlowerarm"] = true,
+    ["lefthand"] = true, ["righthand"] = true, ["leftfoot"] = true, ["rightfoot"] = true,
+    ["leftupperleg"] = true, ["rightupperleg"] = true, ["leftlowerleg"] = true, ["rightlowerleg"] = true
+}
 
 -- Symbol States
 local StarToggleEnabled = false
@@ -66,7 +156,7 @@ CrosshairGui.Parent = TargetGuiParent
 local RotationHolder = Instance.new("Frame")
 RotationHolder.Name = "RotationHolder"
 RotationHolder.AnchorPoint = Vector2.new(0.5, 0.5)
-RotationHolder.Position = UDim2.new(0.5, 0, 0.5, 0)
+RotationHolder.Position = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
 RotationHolder.Size = UDim2.new(0, 200, 0, 200)
 RotationHolder.BackgroundTransparency = 1
 RotationHolder.BorderSizePixel = 0
@@ -112,7 +202,7 @@ VerticalLine.Parent = VerticalOutline
 local SwastikaHolder = Instance.new("Frame")
 SwastikaHolder.Name = "SwastikaHolder"
 SwastikaHolder.AnchorPoint = Vector2.new(0.5, 0.5)
-SwastikaHolder.Position = UDim2.new(0.5, 0, 0.5, 0)
+SwastikaHolder.Position = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
 SwastikaHolder.BackgroundTransparency = 1
 SwastikaHolder.BorderSizePixel = 0
 SwastikaHolder.Visible = false
@@ -146,7 +236,7 @@ createSwastikaPart("RightArm")
 local DiamondHolder = Instance.new("Frame")
 DiamondHolder.Name = "DiamondHolder"
 DiamondHolder.AnchorPoint = Vector2.new(0.5, 0.5)
-DiamondHolder.Position = UDim2.new(0.5, 0, 0.5, 0)
+DiamondHolder.Position = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
 DiamondHolder.BackgroundTransparency = 1
 DiamondHolder.BorderSizePixel = 0
 DiamondHolder.Visible = false
@@ -176,7 +266,7 @@ createDiamondPart("Horizontal")
 local DotOutline = Instance.new("Frame")
 DotOutline.Name = "DotOutline"
 DotOutline.AnchorPoint = Vector2.new(0.5, 0.5)
-DotOutline.Position = UDim2.new(0.5, 0, 0.5, 0)
+DotOutline.Position = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
 DotOutline.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
 DotOutline.BorderSizePixel = 0
 DotOutline.ZIndex = 11
@@ -195,7 +285,7 @@ DotCore.Parent = DotOutline
 local TextCrosshair = Instance.new("TextLabel")
 TextCrosshair.Name = "TextCrosshair"
 TextCrosshair.AnchorPoint = Vector2.new(0.5, 0.5)
-TextCrosshair.Position = UDim2.new(0.5, 0, 0.5, 0)
+TextCrosshair.Position = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
 TextCrosshair.BackgroundTransparency = 1
 TextCrosshair.BorderSizePixel = 0
 TextCrosshair.Font = Enum.Font.Roboto
@@ -207,20 +297,24 @@ TextCrosshair.ZIndex = 13
 TextCrosshair.Parent = CrosshairGui
 
 -- Decal Setup Helpers
+local DecalsList = {}
 local function createDecal(name, assetId)
     local decal = Instance.new("ImageLabel")
     decal.Name = name
     decal.AnchorPoint = Vector2.new(0.5, 0.5)
-    decal.Position = UDim2.new(0.5, 0, 0.5, 0)
+    decal.Position = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
     decal.BackgroundTransparency = 1
     decal.BorderSizePixel = 0
     decal.Image = "rbxthumb://type=Asset&id=" .. tostring(assetId) .. "&w=420&h=420"
     decal.Visible = false
     decal.ZIndex = 10
     decal.Parent = CrosshairGui
+    table.insert(DecalsList, decal)
     return decal
 end
 
+-- Decals
+local GojoCrosshair = createDecal("GojoCrosshair", 10705933014)
 local StarOfDavidCrosshair = createDecal("StarOfDavidCrosshair", 1407578508)
 local SnowflakeCrosshair = createDecal("SnowflakeCrosshair", 137831469)
 local YinYangCrosshair = createDecal("YinYangCrosshair", 11183649956)
@@ -237,7 +331,7 @@ local InterfaceToggles = {}
 
 local function ClearOverrides(exception)
     local targets = {
-        StarOfDavid = "StarOfDavidToggle", Snowflake = "SnowflakeToggle", YinYang = "YinYangToggle",
+        Gojo = "GojoToggle", StarOfDavid = "StarOfDavidToggle", Snowflake = "SnowflakeToggle", YinYang = "YinYangToggle",
         CounterBlox = "CounterBloxToggle", Cool = "CoolCrosshairToggle", DaHood = "DaHoodToggle",
         StrawHats = "StrawHatsToggle", Kitten = "KittenToggle", Crosshair2 = "Crosshair2Toggle",
         Crosshair3 = "Crosshair3Toggle", Dot = "DotToggle", Text = "TextToggle",
@@ -251,11 +345,33 @@ local function ClearOverrides(exception)
     end
 end
 
+local function UpdateOffsets()
+    local pos = UDim2.new(0.5, OffsetX, 0.5, OffsetY)
+    local baseZ = 10 + OffsetZ
+
+    RotationHolder.Position = pos
+    SwastikaHolder.Position = pos
+    DiamondHolder.Position = pos
+    DotOutline.Position = pos
+    TextCrosshair.Position = pos
+
+    TextCrosshair.ZIndex = baseZ + 3
+    DotOutline.ZIndex = baseZ + 1
+    DotCore.ZIndex = baseZ + 2
+
+    for _, decal in ipairs(DecalsList) do
+        decal.Position = pos
+        decal.ZIndex = baseZ
+    end
+end
+
 local function UpdateCrosshair()
     CrosshairGui.Enabled = CrosshairEnabled
+    UpdateOffsets()
     
     HorizontalOutline.Visible = false
     VerticalOutline.Visible = false
+    GojoCrosshair.Visible = false
     StarOfDavidCrosshair.Visible = false
     SnowflakeCrosshair.Visible = false
     YinYangCrosshair.Visible = false
@@ -277,8 +393,7 @@ local function UpdateCrosshair()
         SwastikaHolder.Rotation = 0
         DiamondHolder.Rotation = 0
         TextCrosshair.Rotation = 0
-        local decals = {StarOfDavidCrosshair, SnowflakeCrosshair, YinYangCrosshair, CounterBloxCrosshair, CoolCrosshair, DaHoodCrosshair, StrawHatsCrosshair, KittenCrosshair, Crosshair2Decal, Crosshair3Decal}
-        for _, d in ipairs(decals) do d.Rotation = 0 end
+        for _, d in ipairs(DecalsList) do d.Rotation = 0 end
     end
     
     TextCrosshair.TextStrokeTransparency = OutlineEnabled and 0 or 1
@@ -288,7 +403,11 @@ local function UpdateCrosshair()
     VerticalOutline.BackgroundColor3 = Color3.fromRGB(0,0,0)
     DotOutline.BackgroundColor3 = Color3.fromRGB(0,0,0)
     
-    if StarOfDavidEnabled then
+    if GojoEnabled then
+        GojoCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
+        GojoCrosshair.Visible = true
+        if not RainbowEnabled then GojoCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
+    elseif StarOfDavidEnabled then
         StarOfDavidCrosshair.Size = UDim2.new(0, CrosshairSize, 0, CrosshairSize)
         StarOfDavidCrosshair.Visible = true
         if not RainbowEnabled then StarOfDavidCrosshair.ImageColor3 = Color3.fromRGB(255, 255, 255) end
@@ -411,18 +530,137 @@ local function UpdateCrosshair()
     end
 end
 
--- HIGH-PERFORMANCE BACKGROUND HIDING SYSTEM (Replaces RenderStepped loop)
-task.spawn(function()
-    while true do
-        task.wait(2.0) -- Scans every 2 seconds instead of 60 times a second
-        if HideGameCrosshair then
-            for _, gui in ipairs(TargetGuiParent:GetChildren()) do
-                if gui:IsA("ScreenGui") and gui.Name ~= CrosshairGui.Name and gui.Name ~= "Rayfield" then
-                    for _, obj in ipairs(gui:GetDescendants()) do
-                        if obj:IsA("ImageLabel") or obj:IsA("Frame") or obj:IsA("ImageButton") or obj:IsA("TextButton") then
-                            local lowerName = string.lower(obj.Name)
-                            if string.find(lowerName, "crosshair") or string.find(lowerName, "shiftlock") or string.find(lowerName, "centericon") or string.find(lowerName, "ftap") then
-                                obj.Visible = false
+-- MINECRAFT TEXTURE VISUAL LOGIC
+local function ApplyMinecraftTexture(part)
+    if part:IsA("BasePart") and not (LocalPlayer.Character and part:IsDescendantOf(LocalPlayer.Character)) then
+        if not OriginalMaterials[part] then
+            OriginalMaterials[part] = part.Material
+        end
+        local col = part.Color
+        if part.Name:lower():find("grass") or (col.G > col.R and col.G > col.B) then
+            part.Material = Enum.Material.Grass
+        elseif part.Name:lower():find("wood") or part.Name:lower():find("tree") then
+            part.Material = Enum.Material.Wood
+        elseif part.Name:lower():find("stone") or part.Name:lower():find("rock") or part.Name:lower():find("wall") then
+            part.Material = Enum.Material.Cobblestone
+        elseif part.Name:lower():find("brick") then
+            part.Material = Enum.Material.Brick
+        else
+            part.Material = Enum.Material.Fabric
+        end
+    end
+end
+
+local function ToggleMinecraftVisual(state)
+    MinecraftVisualEnabled = state
+    if MinecraftVisualEnabled then
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            ApplyMinecraftTexture(obj)
+        end
+        MinecraftConnection = workspace.DescendantAdded:Connect(function(obj)
+            if MinecraftVisualEnabled then
+                task.wait()
+                ApplyMinecraftTexture(obj)
+            end
+        end)
+    else
+        if MinecraftConnection then
+            MinecraftConnection:Disconnect()
+            MinecraftConnection = nil
+        end
+        for part, originalMat in pairs(OriginalMaterials) do
+            if part and part.Parent then
+                part.Material = originalMat
+            end
+        end
+        table.clear(OriginalMaterials)
+    end
+end
+
+-- FORCEFIELD SKIN & AVATAR MODIFICATIONS
+local function SaveCharacterOriginals(char)
+    for _, desc in ipairs(char:GetDescendants()) do
+        if desc:IsA("BasePart") and not CharacterOriginalProperties[desc] then
+            CharacterOriginalProperties[desc] = {
+                Material = desc.Material,
+                Color = desc.Color
+            }
+        end
+    end
+end
+
+local function UpdateCharacterSkin()
+    local char = LocalPlayer.Character
+    if not char then return end
+
+    SaveCharacterOriginals(char)
+
+    for _, desc in ipairs(char:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            if ForcefieldSkinEnabled then
+                desc.Material = Enum.Material.ForceField
+                desc.Color = ForcefieldColor
+            else
+                if CharacterOriginalProperties[desc] then
+                    desc.Material = CharacterOriginalProperties[desc].Material
+                    desc.Color = CharacterOriginalProperties[desc].Color
+                end
+            end
+        end
+
+        if desc:IsA("Accessory") then
+            local isHair = desc.AccessoryType == Enum.AccessoryType.Hair or desc.Name:lower():find("hair")
+            if RemoveAccessoriesEnabled or (RemoveHairEnabled and isHair) then
+                if desc:FindFirstChild("Handle") then desc.Handle.Transparency = 1 end
+            else
+                if desc:FindFirstChild("Handle") then desc.Handle.Transparency = 0 end
+            end
+        end
+    end
+end
+
+-- OVERHAULED UNIVERSAL MODEL AURA ENGINE
+local function GetAuraPackage(assetId)
+    if LoadedAuraPackages[assetId] then return LoadedAuraPackages[assetId] end
+    local success, objects = pcall(function()
+        return game:GetObjects("rbxassetid://" .. tostring(assetId))
+    end)
+    if success and objects and #objects > 0 then
+        LoadedAuraPackages[assetId] = objects[1]
+        return LoadedAuraPackages[assetId]
+    end
+    return nil
+end
+
+local function ApplyAuraScale()
+    local character = LocalPlayer.Character
+    if not character then return end
+    
+    for key, auraElements in pairs(ActiveAuras) do
+        if auraElements then
+            local elementList = typeof(auraElements) == "table" and auraElements or {auraElements}
+            for _, inst in ipairs(elementList) do
+                if inst and typeof(inst) == "Instance" then
+                    for _, desc in ipairs(inst:GetDescendants()) do
+                        if desc:IsA("ParticleEmitter") then
+                            if not desc:GetAttribute("BaseSize") then
+                                desc:SetAttribute("BaseSize", desc.Size)
+                            end
+                            local baseSeq = desc:GetAttribute("BaseSize")
+                            if baseSeq then
+                                local newKeypoints = {}
+                                for _, kp in ipairs(baseSeq.Keypoints) do
+                                    table.insert(newKeypoints, NumberSequenceKeypoint.new(kp.Time, kp.Value * AuraScaleMultiplier, kp.Envelope * AuraScaleMultiplier))
+                                end
+                                desc.Size = NumberSequence.new(newKeypoints)
+                            end
+                        elseif desc:IsA("BasePart") and desc.Transparency < 1 then
+                            if not desc:GetAttribute("BasePartSize") then
+                                desc:SetAttribute("BasePartSize", desc.Size)
+                            end
+                            local basePartSize = desc:GetAttribute("BasePartSize")
+                            if basePartSize then
+                                desc.Size = basePartSize * AuraScaleMultiplier
                             end
                         end
                     end
@@ -430,355 +668,643 @@ task.spawn(function()
             end
         end
     end
-end)
+end
 
--- Runtime Animation Loop (Highly streamlined)
-RunService.RenderStepped:Connect(function(deltaTime)
-    UserInputService.MouseIconEnabled = not CrosshairEnabled
-    
-    if not CrosshairEnabled then return end
-    
-    if SpinEnabled then
-        CurrentRotation = (CurrentRotation + (SpinSpeed * deltaTime)) % 360
-        if StarOfDavidEnabled then StarOfDavidCrosshair.Rotation = CurrentRotation
-        elseif SnowflakeEnabled then SnowflakeCrosshair.Rotation = CurrentRotation
-        elseif YinYangEnabled then YinYangCrosshair.Rotation = CurrentRotation
-        elseif CounterBloxEnabled then CounterBloxCrosshair.Rotation = CurrentRotation
-        elseif CoolCrosshairEnabled then CoolCrosshair.Rotation = CurrentRotation
-        elseif DaHoodEnabled then DaHoodCrosshair.Rotation = CurrentRotation
-        elseif StrawHatsEnabled then StrawHatsCrosshair.Rotation = CurrentRotation
-        elseif KittenEnabled then KittenCrosshair.Rotation = CurrentRotation
-        elseif Crosshair2Enabled then Crosshair2Decal.Rotation = CurrentRotation
-        elseif Crosshair3Enabled then Crosshair3Decal.Rotation = CurrentRotation
-        elseif DiamondToggleEnabled then DiamondHolder.Rotation = CurrentRotation
-        elseif SwastikaToggleEnabled then SwastikaHolder.Rotation = CurrentRotation
-        elseif TextEnabled or StarToggleEnabled then TextCrosshair.Rotation = CurrentRotation
-        else RotationHolder.Rotation = CurrentRotation end
+local function ApplyAura(key, state, assetId, itemIndex)
+    if ActiveAuras[key] then
+        if typeof(ActiveAuras[key]) == "Instance" then
+            ActiveAuras[key]:Destroy()
+        elseif typeof(ActiveAuras[key]) == "table" then
+            for _, inst in ipairs(ActiveAuras[key]) do
+                if inst and typeof(inst) == "Instance" and inst.Parent then inst:Destroy() end
+            end
+        end
+        ActiveAuras[key] = nil
     end
-    
+
+    if ActiveAuraAnimTracks[key] then
+        for _, trk in ipairs(ActiveAuraAnimTracks[key]) do
+            pcall(function() trk:Stop() end)
+        end
+        ActiveAuraAnimTracks[key] = nil
+    end
+
+    if key == "Aura1201" then
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            if OriginalHipHeight == nil then
+                OriginalHipHeight = humanoid.HipHeight
+            end
+            if state then
+                humanoid.HipHeight = -1
+            else
+                humanoid.HipHeight = OriginalHipHeight or 2
+            end
+        end
+    end
+
+    if not state then return end
+
+    local character = LocalPlayer.Character
+    if not character then return end
+    local hrp = character:FindFirstChild("HumanoidRootPart") or character:FindFirstChild("Torso") or character.PrimaryPart
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if not hrp or not humanoid then return end
+
+    local pkg = GetAuraPackage(assetId)
+    if not pkg then
+        Rayfield:Notify({Title = "Aura Load Failed", Content = "Could not fetch aura asset " .. tostring(assetId), Duration = 3, Image = 4483362458})
+        return
+    end
+
+    local items = pkg:GetChildren()
+    if #items == 0 then items = {pkg} end
+
+    local targetAura = itemIndex and items[itemIndex] or items[1]
+    if not targetAura then targetAura = pkg end
+
+    local clone = targetAura:Clone()
+
+    for _, desc in ipairs(clone:GetDescendants()) do
+        if desc:IsA("Humanoid") or desc:IsA("Clothing") or desc:IsA("ShirtGraphic") 
+           or desc:IsA("BodyColors") or desc:IsA("Accessory") or desc:IsA("Accoutrement") 
+           or desc:IsA("Hat") or desc:IsA("Script") or desc:IsA("LocalScript") 
+           or desc:IsA("ModuleScript") or desc:IsA("TouchTransmitter") or desc:IsA("TouchInterest")
+           or desc:IsA("Seat") or desc:IsA("VehicleSeat") then
+            desc:Destroy()
+        elseif desc:IsA("BodyVelocity") or desc:IsA("BodyPosition") or desc:IsA("BodyGyro") 
+           or desc:IsA("BodyThrust") or desc:IsA("BodyForce") or desc:IsA("BodyAngularVelocity")
+           or desc:IsA("LinearVelocity") or desc:IsA("AngularVelocity") or desc:IsA("VectorForce")
+           or desc:IsA("AlignPosition") or desc:IsA("AlignOrientation") or desc:IsA("Torque") then
+            desc:Destroy()
+        end
+    end
+
+    for _, desc in ipairs(clone:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            desc.Anchored = false
+            desc.CanCollide = false
+            desc.CanTouch = false
+            desc.CanQuery = false
+            desc.Massless = true
+            desc.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0)
+            desc.AssemblyLinearVelocity = Vector3.zero
+            desc.AssemblyAngularVelocity = Vector3.zero
+        elseif desc:IsA("JointInstance") or desc:IsA("Weld") or desc:IsA("Snap") or desc:IsA("ManualWeld") or desc:IsA("Motor6D") then
+            if not desc.Part0 or not desc.Part1 or not desc.Part0:IsDescendantOf(clone) or not desc.Part1:IsDescendantOf(clone) then
+                desc:Destroy()
+            end
+        end
+    end
+
+    if clone:IsA("BasePart") then
+        clone.Anchored = false
+        clone.CanCollide = false
+        clone.CanTouch = false
+        clone.CanQuery = false
+        clone.Massless = true
+        clone.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0)
+        clone.AssemblyLinearVelocity = Vector3.zero
+        clone.AssemblyAngularVelocity = Vector3.zero
+    end
+
+    local vfxKeywords = {"aura", "fx", "vfx", "effect", "glow", "beam", "energy", "particle", "fire", "ring", "blast", "slash", "element"}
+
+    for _, desc in ipairs(clone:GetDescendants()) do
+        if desc:IsA("BasePart") then
+            local nameLower = desc.Name:lower()
+            local isVFXPart = false
+            for _, kw in ipairs(vfxKeywords) do
+                if nameLower:find(kw) then
+                    isVFXPart = true
+                    break
+                end
+            end
+            
+            if not isVFXPart or StandardRigParts[nameLower] or nameLower:find("torso") or nameLower:find("head") or nameLower:find("arm") or nameLower:find("leg") or nameLower:find("root") or nameLower:find("dummy") or nameLower:find("humanoid") or nameLower:find("part") or nameLower:find("handle") then
+                desc.Transparency = 1
+                desc.CastShadow = false
+            end
+        elseif desc:IsA("Decal") or desc:IsA("Texture") then
+            desc.Transparency = 1
+        end
+    end
+
+    local isMui = (key == "NewMui" or assetId == NEW_MUI_AURA_ID)
+
+    for _, desc in ipairs(clone:GetDescendants()) do
+        if desc:IsA("ParticleEmitter") then
+            desc.Enabled = true
+            if desc.Rate == 0 then desc.Rate = 35 end
+            
+            if isMui then
+                local currentSize = desc.Size
+                local keypoints = currentSize.Keypoints
+                local newKeypoints = {}
+                for _, kp in ipairs(keypoints) do
+                    table.insert(newKeypoints, NumberSequenceKeypoint.new(kp.Time, math.max(kp.Value * 3.5, 4), kp.Envelope * 2))
+                end
+                desc.Size = NumberSequence.new(newKeypoints)
+            end
+        end
+    end
+
+    clone.Parent = character
+    ActiveAuras[key] = clone
+
+    local primaryPart = clone:IsA("Model") and (clone.PrimaryPart or clone:FindFirstChild("HumanoidRootPart") or clone:FindFirstChild("Torso") or clone:FindFirstChildWhichIsA("BasePart")) or (clone:IsA("BasePart") and clone or nil)
+
+    if primaryPart then
+        primaryPart.CFrame = hrp.CFrame
+        local weld = Instance.new("WeldConstraint")
+        weld.Part0 = hrp
+        weld.Part1 = primaryPart
+        weld.Parent = primaryPart
+    else
+        for _, child in ipairs(clone:GetChildren()) do
+            if child:IsA("BasePart") then
+                child.CFrame = hrp.CFrame
+                local weld = Instance.new("WeldConstraint")
+                weld.Part0 = hrp
+                weld.Part1 = child
+                weld.Parent = child
+            end
+        end
+    end
+
+    ApplyAuraScale()
+end
+
+---------------------------------------------------------
+-- RAYFIELD TABS
+---------------------------------------------------------
+
+-- 1. MAIN CROSSHAIR TAB
+local CrosshairTab = Window:CreateTab("Crosshair", 4483362458)
+
+CrosshairTab:CreateToggle({
+   Name = "Enable Crosshair",
+   CurrentValue = false,
+   Callback = function(Value)
+      CrosshairEnabled = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateToggle({
+   Name = "Rainbow Mode",
+   CurrentValue = false,
+   Callback = function(Value)
+      RainbowEnabled = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateToggle({
+   Name = "Spinning",
+   CurrentValue = false,
+   Callback = function(Value)
+      SpinEnabled = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateSlider({
+   Name = "Spin Speed",
+   Range = {1, 200},
+   Increment = 1,
+   CurrentValue = 50,
+   Callback = function(Value)
+      SpinSpeed = Value
+   end,
+})
+
+CrosshairTab:CreateSlider({
+   Name = "Size",
+   Range = {5, 200},
+   Increment = 1,
+   CurrentValue = 40,
+   Callback = function(Value)
+      CrosshairSize = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateSlider({
+   Name = "Thickness",
+   Range = {1, 20},
+   Increment = 1,
+   CurrentValue = 3,
+   Callback = function(Value)
+      CrosshairThickness = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateToggle({
+   Name = "Outline",
+   CurrentValue = true,
+   Callback = function(Value)
+      OutlineEnabled = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateSlider({
+   Name = "Outline Thickness",
+   Range = {1, 10},
+   Increment = 1,
+   CurrentValue = 2,
+   Callback = function(Value)
+      OutlineThickness = Value
+      UpdateCrosshair()
+   end,
+})
+
+-- Position Adjustments
+CrosshairTab:CreateSection("Position Offsets")
+CrosshairTab:CreateSlider({
+   Name = "Offset X",
+   Range = {-500, 500},
+   Increment = 1,
+   CurrentValue = 0,
+   Callback = function(Value)
+      OffsetX = Value
+      UpdateCrosshair()
+   end,
+})
+
+CrosshairTab:CreateSlider({
+   Name = "Offset Y",
+   Range = {-500, 500},
+   Increment = 1,
+   CurrentValue = 0,
+   Callback = function(Value)
+      OffsetY = Value
+      UpdateCrosshair()
+   end,
+})
+
+-- Presets & Decal Crosshairs
+CrosshairTab:CreateSection("Custom Decals & Shapes")
+
+InterfaceToggles.DotToggle = CrosshairTab:CreateToggle({
+   Name = "Dot Crosshair",
+   CurrentValue = false,
+   Callback = function(Value)
+      DotEnabled = Value
+      if Value then ClearOverrides("Dot") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.GojoToggle = CrosshairTab:CreateToggle({
+   Name = "Gojo Eye",
+   CurrentValue = false,
+   Callback = function(Value)
+      GojoEnabled = Value
+      if Value then ClearOverrides("Gojo") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.StarOfDavidToggle = CrosshairTab:CreateToggle({
+   Name = "Star of David",
+   CurrentValue = false,
+   Callback = function(Value)
+      StarOfDavidEnabled = Value
+      if Value then ClearOverrides("StarOfDavid") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.SnowflakeToggle = CrosshairTab:CreateToggle({
+   Name = "Snowflake",
+   CurrentValue = false,
+   Callback = function(Value)
+      SnowflakeEnabled = Value
+      if Value then ClearOverrides("Snowflake") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.YinYangToggle = CrosshairTab:CreateToggle({
+   Name = "Yin Yang",
+   CurrentValue = false,
+   Callback = function(Value)
+      YinYangEnabled = Value
+      if Value then ClearOverrides("YinYang") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.CounterBloxToggle = CrosshairTab:CreateToggle({
+   Name = "Counter-Blox Style",
+   CurrentValue = false,
+   Callback = function(Value)
+      CounterBloxEnabled = Value
+      if Value then ClearOverrides("CounterBlox") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.CoolCrosshairToggle = CrosshairTab:CreateToggle({
+   Name = "Cool Crosshair",
+   CurrentValue = false,
+   Callback = function(Value)
+      CoolCrosshairEnabled = Value
+      if Value then ClearOverrides("Cool") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.DaHoodToggle = CrosshairTab:CreateToggle({
+   Name = "Da Hood Target",
+   CurrentValue = false,
+   Callback = function(Value)
+      DaHoodEnabled = Value
+      if Value then ClearOverrides("DaHood") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.StrawHatsToggle = CrosshairTab:CreateToggle({
+   Name = "Straw Hats Logo",
+   CurrentValue = false,
+   Callback = function(Value)
+      StrawHatsEnabled = Value
+      if Value then ClearOverrides("StrawHats") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.KittenToggle = CrosshairTab:CreateToggle({
+   Name = "Kitten Icon",
+   CurrentValue = false,
+   Callback = function(Value)
+      KittenEnabled = Value
+      if Value then ClearOverrides("Kitten") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.StarSymbolToggle = CrosshairTab:CreateToggle({
+   Name = "Star Symbol (★)",
+   CurrentValue = false,
+   Callback = function(Value)
+      StarToggleEnabled = Value
+      if Value then ClearOverrides("StarSymbol") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.DiamondSymbolToggle = CrosshairTab:CreateToggle({
+   Name = "Diamond Sparkle",
+   CurrentValue = false,
+   Callback = function(Value)
+      DiamondToggleEnabled = Value
+      if Value then ClearOverrides("DiamondSymbol") end
+      UpdateCrosshair()
+   end,
+})
+
+InterfaceToggles.SwastikaSymbolToggle = CrosshairTab:CreateToggle({
+   Name = "Swastika Crosshair",
+   CurrentValue = false,
+   Callback = function(Value)
+      SwastikaToggleEnabled = Value
+      if Value then ClearOverrides("SwastikaSymbol") end
+      UpdateCrosshair()
+   end,
+})
+
+-- 2. VISUALS & WORLD TAB
+local VisualsTab = Window:CreateTab("Visuals", 4483362458)
+
+VisualsTab:CreateToggle({
+   Name = "Minecraft Textures",
+   CurrentValue = false,
+   Callback = function(Value)
+      ToggleMinecraftVisual(Value)
+   end,
+})
+
+VisualsTab:CreateSection("Avatar & Character Modifications")
+
+VisualsTab:CreateToggle({
+   Name = "Forcefield Skin",
+   CurrentValue = false,
+   Callback = function(Value)
+      ForcefieldSkinEnabled = Value
+      UpdateCharacterSkin()
+   end,
+})
+
+VisualsTab:CreateColorPicker({
+    Name = "Forcefield Color",
+    Color = Color3.fromRGB(0, 255, 255),
+    Callback = function(Value)
+        ForcefieldColor = Value
+        if ForcefieldSkinEnabled then UpdateCharacterSkin() end
+    end
+})
+
+VisualsTab:CreateToggle({
+   Name = "Remove Hair",
+   CurrentValue = false,
+   Callback = function(Value)
+      RemoveHairEnabled = Value
+      UpdateCharacterSkin()
+   end,
+})
+
+VisualsTab:CreateToggle({
+   Name = "Remove All Accessories",
+   CurrentValue = false,
+   Callback = function(Value)
+      RemoveAccessoriesEnabled = Value
+      UpdateCharacterSkin()
+   end,
+})
+
+-- 3. AURAS & VFX TAB
+local AurasTab = Window:CreateTab("Auras VFX", 4483362458)
+
+AurasTab:CreateSlider({
+   Name = "Aura Size Multiplier",
+   Range = {0.1, 5.0},
+   Increment = 0.1,
+   CurrentValue = 1.0,
+   Callback = function(Value)
+      AuraScaleMultiplier = Value
+      ApplyAuraScale()
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "Reza Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      Aura1Enabled = Value
+      ApplyAura("Reza", Value, REZA_AURA_ID)
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "Dark Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      DarkAuraEnabled = Value
+      ApplyAura("Dark", Value, DARK_AURA_ID)
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "Animated Particle Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      AnimatedAuraEnabled = Value
+      ApplyAura("Animated", Value, ANIMATED_AURA_ID)
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "Error 404 Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      Aura404Enabled = Value
+      ApplyAura("404", Value, AURA_404_ID)
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "New MUI Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      NewMuiAuraEnabled = Value
+      ApplyAura("NewMui", Value, NEW_MUI_AURA_ID)
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "1201 Cosmic Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      Aura1201Enabled = Value
+      ApplyAura("Aura1201", Value, AURA_1201_ID)
+   end,
+})
+
+AurasTab:CreateToggle({
+   Name = "The Ultimate Aura",
+   CurrentValue = false,
+   Callback = function(Value)
+      TheAuraEnabled = Value
+      ApplyAura("TheAura", Value, THE_AURA_ID)
+   end,
+})
+
+---------------------------------------------------------
+-- 4. INTEGRATED MP3 PLAYER TAB
+---------------------------------------------------------
+local Mp3Tab = Window:CreateTab("mp3 Player", 4483362458)
+
+Mp3Tab:CreateSection("Audio Controls")
+Mp3Tab:CreateButton({
+   Name = "⏹️ STOP SONG",
+   Callback = function() sound:Stop() end,
+})
+
+Mp3Tab:CreateSlider({
+   Name = "Volume",
+   Range = {0, 10},
+   Increment = 1,
+   CurrentValue = 3,
+   Callback = function(v) sound.Volume = v end,
+})
+
+Mp3Tab:CreateSection("Your Files")
+local files = listfiles("")
+for _, file in pairs(files) do
+    if file:lower():sub(-4) == ".mp3" or file:lower():sub(-4) == ".m4a" then
+        Mp3Tab:CreateButton({
+           Name = "🔊 " .. file,
+           Callback = function() 
+               sound:Stop()
+               sound.SoundId = getcustomasset(file)
+               sound:Play() 
+           end,
+        })
+    end
+end
+
+Mp3Tab:CreateSection("Global Font Override")
+local fonts = {
+    ["Amatic SC"] = Enum.Font.AmaticSC, ["Antique"] = Enum.Font.Antique,
+    ["Arcade"] = Enum.Font.Arcade, ["Arial"] = Enum.Font.Arial,
+    ["Arial Bold"] = Enum.Font.ArialBold, ["Bangers"] = Enum.Font.Bangers,
+    ["Bodoni"] = Enum.Font.Bodoni, ["Cartoon"] = Enum.Font.Cartoon,
+    ["Code"] = Enum.Font.Code, ["Creepster"] = Enum.Font.Creepster,
+    ["Denk One"] = Enum.Font.DenkOne, ["Fondamento"] = Enum.Font.Fondamento,
+    ["Fredoka One"] = Enum.Font.FredokaOne, ["Garamond"] = Enum.Font.Garamond,
+    ["Gotham"] = Enum.Font.Gotham
+}
+
+for name, enum in pairs(fonts) do
+    Mp3Tab:CreateButton({
+        Name = name,
+        Callback = function()
+            _G.SelectedFont = enum
+            for _, v in pairs(game:GetDescendants()) do forceFont(v) end
+            for _, v in pairs(game:GetService("CoreGui"):GetDescendants()) do forceFont(v) end
+            
+            Rayfield:Notify({Title = "Font Locked", Content = "All current and future text set to " .. name, Duration = 2})
+        end,
+    })
+end
+
+Mp3Tab:CreateSection("Reset Font")
+Mp3Tab:CreateButton({
+    Name = "Reset All",
+    Callback = function()
+        _G.SelectedFont = Enum.Font.SourceSans
+        for _, v in pairs(game:GetDescendants()) do forceFont(v) end
+    end,
+})
+
+-- Render Loop for Rotation & Rainbow Effects
+RunService.RenderStepped:Connect(function(deltaTime)
+    if SpinEnabled then
+        CurrentRotation = (CurrentRotation + (SpinSpeed * deltaTime * 10)) % 360
+        RotationHolder.Rotation = CurrentRotation
+        SwastikaHolder.Rotation = CurrentRotation
+        DiamondHolder.Rotation = CurrentRotation
+        TextCrosshair.Rotation = CurrentRotation
+        for _, d in ipairs(DecalsList) do d.Rotation = CurrentRotation end
+    end
+
     if RainbowEnabled then
         local hue = (tick() % 5) / 5
         local rainbowColor = Color3.fromHSV(hue, 1, 1)
-        
-        if StarOfDavidEnabled then StarOfDavidCrosshair.ImageColor3 = rainbowColor
-        elseif SnowflakeEnabled then SnowflakeCrosshair.ImageColor3 = rainbowColor
-        elseif YinYangEnabled then YinYangCrosshair.ImageColor3 = rainbowColor
-        elseif CounterBloxEnabled then CounterBloxCrosshair.ImageColor3 = rainbowColor
-        elseif CoolCrosshairEnabled then CoolCrosshair.ImageColor3 = rainbowColor
-        elseif DaHoodEnabled then DaHoodCrosshair.ImageColor3 = rainbowColor
-        elseif StrawHatsEnabled then StrawHatsCrosshair.ImageColor3 = rainbowColor
-        elseif KittenEnabled then KittenCrosshair.ImageColor3 = rainbowColor
-        elseif Crosshair2Enabled then Crosshair2Decal.ImageColor3 = rainbowColor
-        elseif Crosshair3Enabled then Crosshair3Decal.ImageColor3 = rainbowColor
-        elseif DotEnabled then DotCore.BackgroundColor3 = rainbowColor
-        elseif DiamondToggleEnabled then
-            for _, p in pairs(D_Lines) do p.Core.BackgroundColor3 = rainbowColor end
-        elseif SwastikaToggleEnabled then
-            for _, p in pairs(S_Lines) do p.Core.BackgroundColor3 = rainbowColor end
-        elseif TextEnabled or StarToggleEnabled then TextCrosshair.TextColor3 = rainbowColor
-        else
-            HorizontalLine.BackgroundColor3 = rainbowColor
-            VerticalLine.BackgroundColor3 = rainbowColor
+
+        HorizontalLine.BackgroundColor3 = rainbowColor
+        VerticalLine.BackgroundColor3 = rainbowColor
+        DotCore.BackgroundColor3 = rainbowColor
+        TextCrosshair.TextColor3 = rainbowColor
+
+        for _, d in ipairs(DecalsList) do
+            d.ImageColor3 = rainbowColor
+        end
+
+        for _, p in pairs(S_Lines) do
+            p.Core.BackgroundColor3 = rainbowColor
+        end
+
+        for _, p in pairs(D_Lines) do
+            p.Core.BackgroundColor3 = rainbowColor
         end
     end
 end)
 
--- Configurations Architecture
-local function getConfigFile(slot)
-    return "CrosshairConfig_" .. tostring(slot):gsub(" ", "_") .. ".txt"
-end
-
-local function SaveConfiguration(slot)
-    local configData = {
-        CrosshairEnabled = CrosshairEnabled,
-        HideGameCrosshair = HideGameCrosshair,
-        StarOfDavidEnabled = StarOfDavidEnabled,
-        SnowflakeEnabled = SnowflakeEnabled,
-        YinYangEnabled = YinYangEnabled,
-        CounterBloxEnabled = CounterBloxEnabled,
-        CoolCrosshairEnabled = CoolCrosshairEnabled,
-        DaHoodEnabled = DaHoodEnabled,
-        StrawHatsEnabled = StrawHatsEnabled,
-        KittenEnabled = KittenEnabled,
-        Crosshair2Enabled = Crosshair2Enabled,
-        Crosshair3Enabled = Crosshair3Enabled,
-        DotEnabled = DotEnabled,
-        TextEnabled = TextEnabled,
-        RainbowEnabled = RainbowEnabled,
-        SpinEnabled = SpinEnabled,
-        OutlineEnabled = OutlineEnabled,
-        SpinSpeed = SpinSpeed,
-        CrosshairSize = CrosshairSize,
-        CrosshairThickness = CrosshairThickness,
-        OutlineThickness = OutlineThickness,
-        CustomText = CustomText,
-        StarToggleEnabled = StarToggleEnabled,
-        DiamondToggleEnabled = DiamondToggleEnabled,
-        SwastikaToggleEnabled = SwastikaToggleEnabled
-    }
-    
-    local success, encoded = pcall(function() return HttpService:JSONEncode(configData) end)
-    if success and encoded then
-        writefile(getConfigFile(slot), encoded)
-        Rayfield:Notify({Title = "Config Saved", Content = "Successfully saved settings to " .. slot, Duration = 3, Image = 4483362458})
-    end
-end
-
-local function LoadConfiguration(slot)
-    local fileName = getConfigFile(slot)
-    if not isfile(fileName) then
-        Rayfield:Notify({Title = "Load Error", Content = "No configuration found in " .. slot, Duration = 3, Image = 4483362458})
-        return
-    end
-    
-    local fileContent = readfile(fileName)
-    local success, decoded = pcall(function() return HttpService:JSONDecode(fileContent) end)
-    if not success or not decoded then return end
-    
-    if InterfaceToggles["CrosshairToggle"] then InterfaceToggles["CrosshairToggle"]:Set(decoded.CrosshairEnabled or false) end
-    if InterfaceToggles["HideGameCrosshairToggle"] then InterfaceToggles["HideGameCrosshairToggle"]:Set(decoded.HideGameCrosshair or false) end
-    if InterfaceToggles["OutlineToggle"] then InterfaceToggles["OutlineToggle"]:Set(decoded.OutlineEnabled or false) end
-    if InterfaceToggles["RainbowToggle"] then InterfaceToggles["RainbowToggle"]:Set(decoded.RainbowEnabled or false) end
-    if InterfaceToggles["SpinToggle"] then InterfaceToggles["SpinToggle"]:Set(decoded.SpinEnabled or false) end
-    
-    if decoded.StarOfDavidEnabled and InterfaceToggles["StarOfDavidToggle"] then InterfaceToggles["StarOfDavidToggle"]:Set(true)
-    elseif decoded.SnowflakeEnabled and InterfaceToggles["SnowflakeToggle"] then InterfaceToggles["SnowflakeToggle"]:Set(true)
-    elseif decoded.YinYangEnabled and InterfaceToggles["YinYangToggle"] then InterfaceToggles["YinYangToggle"]:Set(true)
-    elseif decoded.CounterBloxEnabled and InterfaceToggles["CounterBloxToggle"] then InterfaceToggles["CounterBloxToggle"]:Set(true)
-    elseif decoded.CoolCrosshairEnabled and InterfaceToggles["CoolCrosshairToggle"] then InterfaceToggles["CoolCrosshairToggle"]:Set(true)
-    elseif decoded.DaHoodEnabled and InterfaceToggles["DaHoodToggle"] then InterfaceToggles["DaHoodToggle"]:Set(true)
-    elseif decoded.DotEnabled and InterfaceToggles["DotToggle"] then InterfaceToggles["DotToggle"]:Set(true)
-    elseif decoded.TextEnabled and InterfaceToggles["TextToggle"] then InterfaceToggles["TextToggle"]:Set(true)
-    elseif decoded.StrawHatsEnabled and InterfaceToggles["StrawHatsToggle"] then InterfaceToggles["StrawHatsToggle"]:Set(true)
-    elseif decoded.KittenEnabled and InterfaceToggles["KittenToggle"] then InterfaceToggles["KittenToggle"]:Set(true)
-    elseif decoded.Crosshair2Enabled and InterfaceToggles["Crosshair2Toggle"] then InterfaceToggles["Crosshair2Toggle"]:Set(true)
-    elseif decoded.Crosshair3Enabled and InterfaceToggles["Crosshair3Toggle"] then InterfaceToggles["Crosshair3Toggle"]:Set(true)
-    elseif decoded.StarToggleEnabled and InterfaceToggles["StarSymbolToggle"] then InterfaceToggles["StarSymbolToggle"]:Set(true)
-    elseif decoded.DiamondToggleEnabled and InterfaceToggles["DiamondSymbolToggle"] then InterfaceToggles["DiamondSymbolToggle"]:Set(true)
-    elseif decoded.SwastikaToggleEnabled and InterfaceToggles["SwastikaSymbolToggle"] then InterfaceToggles["SwastikaSymbolToggle"]:Set(true)
-    else ClearOverrides("None") end
-    
-    if decoded.SpinSpeed then SpinSpeed = decoded.SpinSpeed end
-    if decoded.CrosshairSize then CrosshairSize = decoded.CrosshairSize end
-    if decoded.CrosshairThickness then CrosshairThickness = decoded.CrosshairThickness end
-    if decoded.OutlineThickness then OutlineThickness = decoded.OutlineThickness end
-    if decoded.CustomText then CustomText = decoded.CustomText end
-    
-    UpdateCrosshair()
-    Rayfield:Notify({Title = "Config Loaded", Content = "Loaded configurations for " .. slot, Duration = 3, Image = 4483362458})
-end
-
--- Controls UI Tab
-local MainTab = Window:CreateTab("Crosshair Controls", 4483362458)
-
-InterfaceToggles["CrosshairToggle"] = MainTab:CreateToggle({
-   Name = "Enable Crosshair",
-   CurrentValue = false,
-   Flag = "CrosshairToggle",
-   Callback = function(Value) CrosshairEnabled = Value UpdateCrosshair() end,
-})
-
-InterfaceToggles["HideGameCrosshairToggle"] = MainTab:CreateToggle({
-   Name = "Force Hide Game UI & Ftap Crosshairs 🚫",
-   CurrentValue = false,
-   Flag = "HideGameCrosshairToggle",
-   Callback = function(Value) HideGameCrosshair = Value end,
-})
-
-InterfaceToggles["OutlineToggle"] = MainTab:CreateToggle({
-   Name = "Crosshair Outline Black",
-   CurrentValue = true,
-   Flag = "OutlineToggle",
-   Callback = function(Value) OutlineEnabled = Value UpdateCrosshair() end,
-})
-
-InterfaceToggles["Rainbow Mode 🌈"] = MainTab:CreateToggle({
-   Name = "Rainbow Mode 🌈",
-   CurrentValue = false,
-   Flag = "RainbowToggle",
-   Callback = function(Value) RainbowEnabled = Value UpdateCrosshair() end,
-})
-
-InterfaceToggles["SpinToggle"] = MainTab:CreateToggle({
-   Name = "Spin Crosshair 🔄",
-   CurrentValue = false,
-   Flag = "SpinToggle",
-   Callback = function(Value) SpinEnabled = Value UpdateCrosshair() end,
-})
-
--- Custom Procedural UI Toggles
-InterfaceToggles["StarSymbolToggle"] = MainTab:CreateToggle({
-   Name = "Star Symbol Crosshair ★",
-   CurrentValue = false,
-   Flag = "StarSymbolToggle",
-   Callback = function(Value) StarToggleEnabled = Value if Value then ClearOverrides("StarSymbol") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["DiamondSymbolToggle"] = MainTab:CreateToggle({
-   Name = "Sparkle Diamond Crosshair ✦ (Procedural)",
-   CurrentValue = false,
-   Flag = "DiamondSymbolToggle",
-   Callback = function(Value) DiamondToggleEnabled = Value if Value then ClearOverrides("DiamondSymbol") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["SwastikaSymbolToggle"] = MainTab:CreateToggle({
-   Name = "Swastika Crosshair 卐 (Procedural Wireframe)",
-   CurrentValue = false,
-   Flag = "SwastikaSymbolToggle",
-   Callback = function(Value) SwastikaToggleEnabled = Value if Value then ClearOverrides("SwastikaSymbol") end UpdateCrosshair() end,
-})
-
--- Crosshair Subtypes Toggles
-InterfaceToggles["StarOfDavidToggle"] = MainTab:CreateToggle({
-   Name = "Star of David Crosshair ✡️",
-   CurrentValue = false,
-   Flag = "StarOfDavidToggle",
-   Callback = function(Value) StarOfDavidEnabled = Value if Value then ClearOverrides("StarOfDavid") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["SnowflakeToggle"] = MainTab:CreateToggle({
-   Name = "Snowflake Crosshair ❄️",
-   CurrentValue = false,
-   Flag = "SnowflakeToggle",
-   Callback = function(Value) SnowflakeEnabled = Value if Value then ClearOverrides("Snowflake") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["YinYangToggle"] = MainTab:CreateToggle({
-   Name = "Yin-Yang Crosshair ☯️",
-   CurrentValue = false,
-   Flag = "YinYangToggle",
-   Callback = function(Value) YinYangEnabled = Value if Value then ClearOverrides("YinYang") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["CounterBloxToggle"] = MainTab:CreateToggle({
-   Name = "Counter-Blox Crosshair 🎮",
-   CurrentValue = false,
-   Flag = "CounterBloxToggle",
-   Callback = function(Value) CounterBloxEnabled = Value if Value then ClearOverrides("CounterBlox") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["CoolCrosshairToggle"] = MainTab:CreateToggle({
-   Name = "Cool Crosshair 🌟",
-   CurrentValue = false,
-   Flag = "CoolCrosshairToggle",
-   Callback = function(Value) CoolCrosshairEnabled = Value if Value then ClearOverrides("Cool") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["DaHoodToggle"] = MainTab:CreateToggle({
-   Name = "Da Hood Crosshair 🛠️",
-   CurrentValue = false,
-   Flag = "DaHoodToggle",
-   Callback = function(Value) DaHoodEnabled = Value if Value then ClearOverrides("DaHood") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["DotToggle"] = MainTab:CreateToggle({
-   Name = "Dot Crosshair 🎯",
-   CurrentValue = false,
-   Flag = "DotToggle",
-   Callback = function(Value) DotEnabled = Value if Value then ClearOverrides("Dot") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["TextToggle"] = MainTab:CreateToggle({
-   Name = "Text Crosshair 📝",
-   CurrentValue = false,
-   Flag = "TextToggle",
-   Callback = function(Value) TextEnabled = Value if Value then ClearOverrides("Text") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["StrawHatsToggle"] = MainTab:CreateToggle({
-   Name = "Straw Hats",
-   CurrentValue = false,
-   Flag = "StrawHatsToggle",
-   Callback = function(Value) StrawHatsEnabled = Value if Value then ClearOverrides("StrawHats") end UpdateCrosshair() end,
-})
-
-InterfaceToggles["KittenToggle"] = MainTab:CreateToggle({
-   Name = "Kitten Crosshair",
-   CurrentValue = false,
-   Flag = "KittenToggle",
-   Callback = function(Value) KittenEnabled = Value if Value then ClearOverrides("Kitten") end UpdateCrosshair() end
-})
-
-InterfaceToggles["Crosshair2Toggle"] = MainTab:CreateToggle({
-   Name = "crosshair2",
-   CurrentValue = false,
-   Flag = "Crosshair2Toggle",
-   Callback = function(Value) Crosshair2Enabled = Value if Value then ClearOverrides("Crosshair2") end UpdateCrosshair() end
-})
-
-InterfaceToggles["Crosshair3Toggle"] = MainTab:CreateToggle({
-   Name = "crosshair3",
-   CurrentValue = false,
-   Flag = "Crosshair3Toggle",
-   Callback = function(Value) Crosshair3Enabled = Value if Value then ClearOverrides("Crosshair3") end UpdateCrosshair() end
-})
-
-MainTab:CreateInput({
-   Name = "Custom Crosshair Text",
-   PlaceholderText = "Type text here (e.g. X, +, 💀, ⚡)",
-   RemoveTextAfterFocusLost = false,
-   Callback = function(Text)
-      CustomText = Text
-      if TextEnabled then UpdateCrosshair() end
-   end,
-})
-
-MainTab:CreateSlider({
-   Name = "Crosshair Size (All Images/Lines/Text)",
-   Range = {10, 250},
-   Increment = 1,
-   Suffix = "px",
-   CurrentValue = 40,
-   Flag = "MasterSizeSlider",
-   Callback = function(Value) CrosshairSize = Value UpdateCrosshair() end,
-})
-
-MainTab:CreateSlider({
-   Name = "Line & Dot Thickness",
-   Range = {1, 20},
-   Increment = 1,
-   Suffix = "px",
-   CurrentValue = 3,
-   Flag = "CrosshairThickness",
-   Callback = function(Value) CrosshairThickness = Value UpdateCrosshair() end,
-})
-
-MainTab:CreateSlider({
-   Name = "Outline Border Thickness",
-   Range = {1, 10},
-   Increment = 1,
-   Suffix = "px",
-   CurrentValue = 2,
-   Flag = "OutlineThicknessSlider",
-   Callback = function(Value) OutlineThickness = Value UpdateCrosshair() end,
-})
-
-MainTab:CreateSlider({
-   Name = "Rotation Speed",
-   Range = {10, 500},
-   Increment = 10,
-   Suffix = "°/s",
-   CurrentValue = 50,
-   Flag = "SpinSpeedSlider",
-   Callback = function(Value) SpinSpeed = Value end,
-})
-
-local ConfigTab = Window:CreateTab("Configs 💾", 4483362458)
-
-ConfigTab:CreateDropdown({
-   Name = "Select Configuration Slot",
-   Options = {"Slot 1", "Slot 2", "Slot 3", "Slot 4", "Slot 5"},
-   CurrentOption = "Slot 1",
-   Flag = "ConfigSlotDropdown",
-   Callback = function(Option) SelectedConfigSlot = Option end,
-})
-
-ConfigTab:CreateButton({
-   Name = "Save Configuration",
-   Callback = function() SaveConfiguration(SelectedConfigSlot) end,
-})
-
-ConfigTab:CreateButton({
-   Name = "Load Configuration",
-   Callback = function() LoadConfiguration(SelectedConfigSlot) end,
-})
+Rayfield:LoadConfiguration()
